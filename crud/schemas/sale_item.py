@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from decimal import Decimal
 
 
@@ -20,8 +20,7 @@ class SaleItemUpdate(SaleItemBase):
 class SaleItemInDB(SaleItemBase):
     id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SaleItem(SaleItemInDB):
