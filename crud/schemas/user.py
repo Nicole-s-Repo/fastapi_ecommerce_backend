@@ -1,8 +1,8 @@
 import pytz
-from typing import Optional
+from typing import Any, Optional
 from typing_extensions import Literal
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field, validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class UserBase(BaseModel):
@@ -10,8 +10,9 @@ class UserBase(BaseModel):
     last_name: str = Field(..., max_length=50, min_length=3)
     timezone: str
 
-    @validator("timezone")
-    def timezone_must_be_valid(cls, v):
+    @field_validator("timezone")
+    @classmethod
+    def timezone_must_be_valid(cls, v: str) -> str:
         try:
             pytz.timezone(v)
         except pytz.exceptions.UnknownTimeZoneError:
@@ -29,9 +30,10 @@ class UserUpdate(UserBase):
     old_password: Optional[str] = Field(..., max_length=255)
     new_password: Optional[str] = Field(..., max_length=255)
 
-    @validator("new_password")
-    def password_must_be_present_if_old_password_is_present(cls, v, values, **kwargs):
-        old_password = values.get("old_password")
+    @field_validator("new_password")
+    @classmethod
+    def password_must_be_present_if_old_password_is_present(cls, v: str | None, info: Any) -> str | None:
+        old_password = info.data.get("old_password")
         if (old_password and not v) or (not old_password and v):
             raise ValueError("old_password and new_password must be present together")
         return v
@@ -44,8 +46,7 @@ class UserInDB(UserBase):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class User(UserInDB):

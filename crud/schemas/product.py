@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from decimal import Decimal
 
 from common.types import TzDateTime
@@ -26,8 +26,7 @@ class ProductInDB(ProductBase):
     created_at: TzDateTime
     updated_at: TzDateTime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class Product(ProductInDB):
