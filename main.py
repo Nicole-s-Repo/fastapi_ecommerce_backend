@@ -9,11 +9,6 @@ from middlewares import RequestPreProcessor, AuthenticationContext
 # Global app variable
 app = FastAPI()
 
-# Touch Pydantic Encoders
-from core import json
-
-json.ENCODERS_BY_TYPE
-
 # Middlewares
 """
 Order of precedence is important here.
