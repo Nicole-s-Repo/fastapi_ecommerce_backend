@@ -2,8 +2,11 @@ import pytz
 from datetime import datetime
 from typing import Annotated
 from pydantic import PlainSerializer
-from pydantic.v1.json import isoformat
 from starlette_context import context
+
+
+def isoformat(o: datetime) -> str:
+    return o.isoformat()
 
 
 def tz_aware_conversion(o: datetime) -> str:
